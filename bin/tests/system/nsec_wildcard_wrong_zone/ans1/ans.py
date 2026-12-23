@@ -45,7 +45,8 @@ class AttackNxdomainHandler(ResponseHandler):
         assert qctx.soa
         soa_rrsig = qctx.get_rrsig(qctx.soa)
         assert soa_rrsig
-        qctx.response.authority.extend([qctx.soa, soa_rrsig])
+        qctx.response.authority.append(qctx.soa)
+        qctx.response.authority.append(soa_rrsig)
 
         NonExistenceProver.for_query(
             zone=qctx.zones[dns.name.from_text("abc.example.")],
