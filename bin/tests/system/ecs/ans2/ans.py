@@ -134,7 +134,7 @@ class SignAnswers(ResponseHandlerWrapper):
     handler, with the key of the zone of the query.
     """
 
-    def _modify_response(
+    def modify_response(
         self, qctx: QueryContext, response_action: ResponseAction
     ) -> None:
         assert isinstance(
