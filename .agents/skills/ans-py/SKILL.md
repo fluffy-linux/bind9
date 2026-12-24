@@ -2785,6 +2785,53 @@ class SoaHandler(SerialCounted):
     ...
 ```
 
+### A server is explained in its handlers' docstrings
+
+What a server does and why the test needs it goes in the docstrings of
+the handlers that do it.  What several handlers share goes in the
+docstring of their base class.  Use a module docstring only to explain
+how the handlers work together.
+
+#### Examples
+
+A module docstring folded into a handler, 0b8f58c6cc.  Before:
+
+```python
+# tcp_late_answer/ans1/ans.py:12-20 before 0b8f58c6cc
+"""
+A forwarder that answers over TCP only and is slow for two names.
+
+Every UDP query is answered with TC=1, so the resolver retries it over
+TCP and pipelines the retries of all its fetches on the one TCP
+connection it keeps to this server.  Queries on a TCP connection are
+read and answered one at a time, so a delayed answer also holds back
+the answers to the queries queued behind it on the same connection.
+"""
+
+# tcp_late_answer/ans1/ans.py:30-40 before 0b8f58c6cc
+class DelayedAnswerHandler(ResponseHandler):
+    """
+    Answer from zone data after the delay set by the subclass.
+    """
+    ...
+```
+
+After:
+
+```python
+# tcp_late_answer/ans1/ans.py:20-35 at 0b8f58c6cc
+class DelayedAnswerHandler(ResponseHandler):
+    """
+    Answer from zone data after the delay set by the subclass.
+    TruncateUdpHandler sends the resolver to TCP, where it pipelines the
+    queries of all its fetches on the one connection it keeps to this
+    server.  Queries on a TCP connection are read and answered one at a
+    time, so a delayed answer also holds back the answers to the queries
+    queued behind it on the same connection.
+    """
+    ...
+```
+
 ### Records come from builders
 
 A server builds its records through helper builders, never through
