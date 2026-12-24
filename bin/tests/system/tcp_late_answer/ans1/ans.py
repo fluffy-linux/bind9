@@ -21,30 +21,10 @@ the answers to the queries queued behind it on the same connection.
 
 from collections.abc import AsyncGenerator
 
-import dns.flags
-
-from isctest.asyncserver import (
-    AsyncDnsServer,
-    DnsProtocol,
-    QueryContext,
-    ResponseHandler,
-)
+from isctest.asyncserver import AsyncDnsServer, QueryContext, ResponseHandler
 from isctest.asyncserver.actions import DnsResponseSend
-from isctest.asyncserver.matchers import Once, Protocol, Qname
-
-
-class TruncateUdpHandler(ResponseHandler):
-    """
-    Answer every UDP query with TC=1 so the resolver retries over TCP.
-    """
-
-    matcher = Protocol(DnsProtocol.UDP)
-
-    async def get_responses(
-        self, qctx: QueryContext
-    ) -> AsyncGenerator[DnsResponseSend, None]:
-        qctx.response.flags |= dns.flags.TC
-        yield DnsResponseSend(qctx.response)
+from isctest.asyncserver.handlers import TruncateUdpHandler
+from isctest.asyncserver.matchers import Once, Qname
 
 
 class DelayedAnswerHandler(ResponseHandler):
