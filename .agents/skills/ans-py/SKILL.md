@@ -799,7 +799,7 @@ After, the count is the matcher's, the handler only drops, and the
 server's default RCODE answers the rest:
 
 ```python
-# digdelv/ans7/ans.py:43-60 at 5a62d06c7d
+# digdelv/ans7/ans.py:35-52 as of 27f822c444
 class EverySecond(Matcher):
     """
     Match every second query the given matcher matches, the first one
@@ -809,14 +809,14 @@ class EverySecond(Matcher):
     def __init__(self, matcher: Matcher) -> None:
         ...
 
-# digdelv/ans7/ans.py:63-69 at 5a62d06c7d
+# digdelv/ans7/ans.py:55-61 as of 27f822c444
 class SilentEverySecondQueryHandler(IgnoreAllQueries):
     """
     Handler that doesn't respond to every second query, so that the next
     one gets the server's SERVFAIL.
     """
 
-    matcher = EverySecond(Domain("silent-then-servfail.example"))
+    matcher = EverySecond(Domain("silent-then-servfail.example."))
 ```
 
 Matchers local to a server: a predicate the library lacks, and a
@@ -2622,22 +2622,22 @@ After, the server's default RCODE answers every query the handler
 does not drop:
 
 ```python
-# digdelv/ans7/ans.py:63-69 at 5a62d06c7d
+# digdelv/ans7/ans.py:55-61 as of 27f822c444
 class SilentEverySecondQueryHandler(IgnoreAllQueries):
     """
     Handler that doesn't respond to every second query, so that the next
     one gets the server's SERVFAIL.
     """
 
-    matcher = EverySecond(Domain("silent-then-servfail.example"))
+    matcher = EverySecond(Domain("silent-then-servfail.example."))
 
-# digdelv/ans7/ans.py:72-79 at 5a62d06c7d
+# digdelv/ans7/ans.py:72-79 as of 27f822c444
 def main() -> None:
     server = AsyncDnsServer(default_rcode=dns.rcode.SERVFAIL)
     server.install_response_handlers(
         CloseHandler(),
-        SilentHandler(),
         SilentEverySecondQueryHandler(),
+        SilentHandler(),
     )
     server.run()
 ```
