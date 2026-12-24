@@ -2739,7 +2739,7 @@ A forwarder named after its target, same commit.  Before:
 ```python
 # pipelined/ans5/ans.py:16-18 before d6d8e53629
 class ForwardToNs2(ForwarderHandler):
-    target = "10.53.0.2"
+    target = ...
     delay = 0.5
 ```
 
@@ -2748,7 +2748,7 @@ After, named by what it adds, the delay, with the role as the last word:
 ```python
 # pipelined/ans5/ans.py:16-18 at d6d8e53629
 class DelayedForwarder(ForwarderHandler):
-    target = "10.53.0.2"
+    target = ...
     delay = 0.5
 ```
 
