@@ -289,29 +289,6 @@ def rrset(
 from ..xfer_ans import rrset
 ```
 
-The same builders in both servers of a test, e4506be134.  Before:
-
-```python
-# bailiwick/ans1/ans.py:41-42 before e4506be134
-def ns(owner: str | dns.name.Name, target: str) -> dns.rrset.RRset:
-    return rrset(owner, dns.rdatatype.NS, target)
-
-# bailiwick/ans2/ans.py:41-42 before e4506be134
-def ns(owner: str | dns.name.Name, target: str) -> dns.rrset.RRset:
-    return rrset(owner, dns.rdatatype.NS, target)
-```
-
-After, one copy in the shared module:
-
-```python
-# bailiwick/bailiwick_ans.py:43-44 at e4506be134
-def ns(owner: str | dns.name.Name, target: str) -> dns.rrset.RRset:
-    return rrset(owner, dns.rdatatype.NS, target)
-
-# bailiwick/ans2/ans.py:18 at e4506be134
-from ..bailiwick_ans import ResponseSpoofer, a, cname, dname, ns, spoofing_server, txt
-```
-
 A handler that servers of several tests had each written, 8a37113400.
 Before:
 
