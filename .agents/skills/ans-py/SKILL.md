@@ -1205,10 +1205,10 @@ class ReclimitHandler(ResponseHandler, abc.ABC):
 ```
 
 One phase per handler, read through a matcher and advanced in
-`get_responses()`, `xfer/ans11/ans.py` as of 1fe44dda10:
+`get_responses()`, `xfer/ans11/ans.py` as of b5899c314a:
 
 ```python
-# xfer/ans11/ans.py:86-94 as of 1fe44dda10
+# xfer/ans11/ans.py:86-94 as of b5899c314a
 @dataclass
 class TransferState:
     """
@@ -1219,7 +1219,7 @@ class TransferState:
 
     initial_axfr_served: bool = False
 
-# xfer/ans11/ans.py:97-109 as of 1fe44dda10
+# xfer/ans11/ans.py:97-109 as of b5899c314a
 class InitialAxfrServed(Matcher):
     """
     Match once the initial AXFR has been served.
@@ -1234,7 +1234,7 @@ class InitialAxfrServed(Matcher):
     def __str__(self) -> str:
         return "after the initial AXFR"
 
-# xfer/ans11/ans.py:122-127 as of 1fe44dda10
+# xfer/ans11/ans.py:122-127 as of b5899c314a
 class InitialSoaHandler(TransferHandler, SingleResponseHandler):
     answer = [soa(1)]
 
@@ -1242,15 +1242,7 @@ class InitialSoaHandler(TransferHandler, SingleResponseHandler):
         super().__init__(progress)
         self.matcher = Qtype(dns.rdatatype.SOA) & ~InitialAxfrServed(progress)
 
-# xfer/ans11/ans.py:130-135 as of 1fe44dda10
-class RefreshSoaHandler(TransferHandler, SingleResponseHandler):
-    answer = [soa(4)]
-
-    def __init__(self, progress: TransferState) -> None:
-        super().__init__(progress)
-        self.matcher = Qtype(dns.rdatatype.SOA) & InitialAxfrServed(progress)
-
-# xfer/ans11/ans.py:138-155 as of 1fe44dda10
+# xfer/ans11/ans.py:130-147 as of b5899c314a
 class InitialAxfrHandler(TransferHandler, AxfrHandler):
     """
     Serve the initial zone (serial 1) and mark the transfer as done.
@@ -1265,14 +1257,22 @@ class InitialAxfrHandler(TransferHandler, AxfrHandler):
         async for action in super().get_responses(qctx):
             yield action
 
-# xfer/ans11/ans.py:197-207 as of 1fe44dda10
+# xfer/ans11/ans.py:150-155 as of b5899c314a
+class RefreshSoaHandler(TransferHandler, SingleResponseHandler):
+    answer = [soa(4)]
+
+    def __init__(self, progress: TransferState) -> None:
+        super().__init__(progress)
+        self.matcher = Qtype(dns.rdatatype.SOA) & InitialAxfrServed(progress)
+
+# xfer/ans11/ans.py:197-207 as of b5899c314a
 def main() -> None:
     server = AsyncDnsServer(...)
     progress = TransferState()
     server.install_response_handlers(
         InitialSoaHandler(progress),
-        RefreshSoaHandler(progress),
         InitialAxfrHandler(progress),
+        RefreshSoaHandler(progress),
         TruncatedIxfrHandler(),
         RaceIxfrHandler(),
     )
