@@ -9,16 +9,6 @@
 # See the COPYRIGHT file distributed with this work for additional
 # information regarding copyright ownership.
 
-"""
-A forwarder that answers over TCP only and is slow for two names.
-
-Every UDP query is answered with TC=1, so the resolver retries it over
-TCP and pipelines the retries of all its fetches on the one TCP
-connection it keeps to this server.  Queries on a TCP connection are
-read and answered one at a time, so a delayed answer also holds back
-the answers to the queries queued behind it on the same connection.
-"""
-
 from collections.abc import AsyncGenerator
 
 from isctest.asyncserver import AsyncDnsServer, QueryContext, ResponseHandler
@@ -30,6 +20,11 @@ from isctest.asyncserver.matchers import Once, Qname
 class DelayedAnswerHandler(ResponseHandler):
     """
     Answer from zone data after the delay set by the subclass.
+    TruncateUdpHandler sends the resolver to TCP, where it pipelines the
+    queries of all its fetches on the one connection it keeps to this
+    server.  Queries on a TCP connection are read and answered one at a
+    time, so a delayed answer also holds back the answers to the queries
+    queued behind it on the same connection.
     """
 
     delay = 0.0
