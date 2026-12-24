@@ -1848,44 +1848,45 @@ class SuccessfulIxfrHandler(IxfrHandler):
 
 #### Negative examples
 
-A transfer whose framing is what the test drives, cut short or not
-answered on command, `digdelv/ans5/ans.py` as of 79ba163482:
+A transfer whose framing is what the test drives, without its closing
+SOA and followed by a SERVFAIL, `xfer/ans11/ans.py` as of 01410e137c:
 
 ```python
-# digdelv/ans5/ans.py:40-72 as of 79ba163482
-class ErraticAxfrHandler(ResponseHandler):
-    allowed_actions = ["no-response", "partial-axfr", "complete-axfr"]
+# xfer/ans11/ans.py:65-82 as of 01410e137c
+def ixfr_diffs() -> list[dns.rrset.RRset]:
+    """
+    Craft two complete IXFR diffs, but omit the terminating SOA.
 
-    def __init__(self, actions: list[str]) -> None:
-        self.actions = actions
-        self.counter = 0
-        for action in actions:
-            assert action in self.allowed_actions
+    Committing the first diff starts the apply worker.  Parsing the second,
+    larger diff gives that worker time to splice the first chunk from the
+    shared queue before the second chunk is committed.  The second chunk is
+    then left on xfr->diff_head for the following SERVFAIL to expose GL#6114.
+    """
+    return [
+        soa(4),
+        soa(1),
+        soa(2),
+        *host_a_records("first", 1, FIRST_DIFF_RECORDS),
+        soa(2),
+        soa(3),
+        *host_a_records("second", 2, SECOND_DIFF_RECORDS),
+    ]
+
+# xfer/ans11/ans.py:172-193 as of 01410e137c
+class RaceIxfrHandler(ResponseHandler):
+    ...
+
+    matcher = Qtype(dns.rdatatype.IXFR) & Protocol(DnsProtocol.TCP)
 
     async def get_responses(
         self, qctx: QueryContext
-    ) -> AsyncGenerator[CloseConnection | DnsResponseSend, None]:
-        action = self.actions[self.counter % len(self.actions)]
-        self.counter += 1
+    ) -> AsyncGenerator[DnsResponseSend, None]:
+        qctx.response.answer.extend(ixfr_diffs())
+        yield DnsResponseSend(qctx.response)
 
-        logging.info("current response action: %s", action)
-
-        if action == "no-response":
-            yield CloseConnection()
-            return
-
-        soa_rr = rrset(qctx.qname, dns.rdatatype.SOA, ". . 0 0 0 0 300")
-        ns_rr = rrset(qctx.qname, dns.rdatatype.NS, ".")
-
-        qctx.response.answer.append(soa_rr)
-        qctx.response.answer.append(ns_rr)
-
-        if action == "partial-axfr":
-            yield DnsResponseSend(qctx.response)
-        elif action == "complete-axfr":
-            qctx.response.answer.append(soa_rr)
-            yield DnsResponseSend(qctx.response)
-        yield CloseConnection()
+        qctx.prepare_new_response(with_zone_data=False)
+        qctx.response.set_rcode(dns.rcode.SERVFAIL)
+        yield DnsResponseSend(qctx.response)
 ```
 
 ### Build with the library, break the message last
