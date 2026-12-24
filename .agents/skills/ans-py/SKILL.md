@@ -2156,10 +2156,10 @@ def bootstrap():
 ```
 
 A forged wildcard answer built from the zone's own record and its
-stored signature, `dnssec_wildcard/ans1/ans.py` as of 8594ab5b79:
+stored signature, `dnssec_wildcard/ans1/ans.py` as of bc351eecbc:
 
 ```python
-# dnssec_wildcard/ans1/ans.py:23-54 as of 8594ab5b79
+# dnssec_wildcard/ans1/ans.py:23-54 as of bc351eecbc
 def append_forged_a_rrset_to_additional(qctx: QueryContext, owner_name: str) -> None:
     # Append a forged wildcard-synthesized record to the response.  The
     # attacker does NOT control the contents of the A record - they have to
@@ -2176,8 +2176,8 @@ def append_forged_a_rrset_to_additional(qctx: QueryContext, owner_name: str) -> 
 
     # Get the RRSIG for the wildcard record from the zone that matched the
     # query.
-    wildcard_rrsig = qctx.zone.get_rrset(
-        wildcard_name, dns.rdatatype.RRSIG, covers=dns.rdatatype.A
+    wildcard_rrsig = qctx.get_rrsig(
+        wildcard_a_rrset, node=qctx.zone.get_node(wildcard_name)
     )
     assert wildcard_rrsig
 
@@ -2193,7 +2193,7 @@ def append_forged_a_rrset_to_additional(qctx: QueryContext, owner_name: str) -> 
     # resolver validates the forged A record as a secure response synthesized
     # from a wildcard record.
 
-# dnssec_wildcard/ans1/ans.py:67-74 as of 8594ab5b79
+# dnssec_wildcard/ans1/ans.py:67-74 as of bc351eecbc
 class WildcardAdditionalHandler(ResponseHandler):
     matcher = Qname("svc.f043.test.") & Qtype(dns.rdatatype.MX)
 
