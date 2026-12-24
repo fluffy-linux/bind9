@@ -1010,17 +1010,25 @@ A handler that answers one query and then leaves the rest to the general
 handler does not count in its body: its matcher is `Once(...)` around
 the whole criterion, `Once(Qname(...) & Qtype(...))`, and it is
 installed before the general handler so that later queries fall through
-to it.  `Once` around a part of the criterion means something else: an
-inner `Once(Qname(...))` is used up by the first query of that name,
-which the outer `& Qtype(...)` may then reject, and the handler is
-disarmed without having answered.
+to it.  `FirstN(n, ...)` does this for the first `n` queries.  `Once`
+around a part of the criterion means something else: an inner
+`Once(Qname(...))` is used up by the first query of that name, which the
+outer `& Qtype(...)` may then reject, and the handler is disarmed
+without having answered.
 
 #### Examples
 
-The one handler answering once, `filters/ans6/ans.py` as of e56a73a4ea,
-and its place in the install order, before the general AAAA handler:
+A handler ignoring two queries and one answering once,
+`filters/ans6/ans.py` as of e56a73a4ea, and their place in the install
+order, before the general handlers:
 
 ```python
+# filters/ans6/ans.py:48-60 as of e56a73a4ea
+class IgnoreFirstTwoAHandler(IgnoreAllQueries):
+    ...
+
+    matcher = FirstN(2, Qname(DNS64_TRIGGER) & Qtype(dns.rdatatype.A))
+
 # filters/ans6/ans.py:63-72 as of e56a73a4ea
 class NodataOnceHandler(SingleResponseHandler):
     """
