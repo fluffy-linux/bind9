@@ -1452,10 +1452,10 @@ class CnameHandler(ResponseHandler):
 ```
 
 A second message after the first was yielded, `xfer/ans11/ans.py` as
-of 1ff1a40935:
+of 01410e137c:
 
 ```python
-# xfer/ans11/ans.py:172-194 as of 1ff1a40935
+# xfer/ans11/ans.py:172-193 as of 01410e137c
 class RaceIxfrHandler(ResponseHandler):
     """
     Reproduce the IXFR->AXFR use-after-free races (GL#5767 and GL#6114).
@@ -1472,8 +1472,7 @@ class RaceIxfrHandler(ResponseHandler):
     async def get_responses(
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
-        for rrset_ in ixfr_diffs():
-            qctx.response.answer.append(rrset_)
+        qctx.response.answer.extend(ixfr_diffs())
         yield DnsResponseSend(qctx.response)
 
         qctx.prepare_new_response(with_zone_data=False)
