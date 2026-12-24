@@ -295,6 +295,48 @@ def ns(owner: str | dns.name.Name, target: str) -> dns.rrset.RRset:
 from ..bailiwick_ans import ResponseSpoofer, a, cname, dname, ns, spoofing_server, txt
 ```
 
+A handler that servers of several tests had each written, 8a37113400.
+Before:
+
+```python
+# tcp_late_answer/ans1/ans.py:36-47 before 8a37113400
+class TruncateUdpHandler(ResponseHandler):
+    ...
+
+    matcher = Protocol(DnsProtocol.UDP)
+
+    async def get_responses(
+        self, qctx: QueryContext
+    ) -> AsyncGenerator[DnsResponseSend, None]:
+        qctx.response.flags |= dns.flags.TC
+        yield DnsResponseSend(qctx.response)
+
+# xfer/ans11/ans.py:158-169 before 8a37113400
+class TruncatedIxfrHandler(ResponseHandler):
+    ...
+
+    matcher = Qtype(dns.rdatatype.IXFR) & Protocol(DnsProtocol.UDP)
+
+    async def get_responses(
+        self, qctx: QueryContext
+    ) -> AsyncGenerator[DnsResponseSend, None]:
+        qctx.response.flags |= dns.flags.TC
+        yield DnsResponseSend(qctx.response)
+```
+
+After, both use the framework's, one of them with its own matcher:
+
+```python
+# tcp_late_answer/ans1/ans.py:26 at 8a37113400
+from isctest.asyncserver.handlers import TruncateUdpHandler
+
+# xfer/ans11/ans.py:161-166 at 8a37113400
+class TruncatedIxfrHandler(TruncateUdpHandler):
+    ...
+
+    matcher = Qtype(dns.rdatatype.IXFR) & Protocol(DnsProtocol.UDP)
+```
+
 `reclimit/reclimit_ans.py` as of 35ab0c255f: a stateful base, handlers
 parametrized by what each server answers, a control command, and ans2,
 ans4 and ans7 built from them.
