@@ -2293,6 +2293,44 @@ def bootstrap():
         yield DnsResponseSend(qctx.response, authoritative=True)
 ```
 
+A stored signature the handler needs, 14f627987c.  Before, a missing one
+was left out without a word:
+
+```python
+# nsec3_impersonation/ans1/ans.py:24-48 before 14f627987c
+class Nsec3ParentImpersonationHandler(ResponseHandler):
+    ...
+
+    async def get_responses(
+        self, qctx: QueryContext
+    ) -> AsyncGenerator[DnsResponseSend, None]:
+        ...
+        assert qctx.soa
+        qctx.response.authority.append(qctx.soa)
+        if soa_rrsig := qctx.get_rrsig(qctx.soa):
+            qctx.response.authority.append(soa_rrsig)
+        ...
+```
+
+After:
+
+```python
+# nsec3_impersonation/ans1/ans.py:24-49 at 14f627987c
+class Nsec3ParentImpersonationHandler(ResponseHandler):
+    ...
+
+    async def get_responses(
+        self, qctx: QueryContext
+    ) -> AsyncGenerator[DnsResponseSend, None]:
+        ...
+        assert qctx.soa
+        soa_rrsig = qctx.get_rrsig(qctx.soa)
+        assert soa_rrsig
+        qctx.response.authority.append(qctx.soa)
+        qctx.response.authority.append(soa_rrsig)
+        ...
+```
+
 ### A server never decides at startup which test it serves
 
 A conditional install keyed on which fixture files exist, or a
