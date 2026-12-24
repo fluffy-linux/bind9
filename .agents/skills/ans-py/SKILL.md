@@ -2113,6 +2113,37 @@ class TruncatedWithLastByteDroppedHandler(ResponseHandler):
         yield BytesResponseSend(tc_response.to_wire()[:-1])
 ```
 
+A record broken by replacing one field of the valid one, then signed,
+`nsec3_length/ans1/ans.py` as of ab4341fde9:
+
+```python
+# nsec3_length/ans1/ans.py:30-36 as of ab4341fde9
+def overrun_nsec3_next(nsec3_rdata: NSEC3, next_length: int = 200) -> NSEC3:
+    ...
+    padded_next = nsec3_rdata.next.ljust(next_length, b"\0")
+    return cast(NSEC3, nsec3_rdata.replace(next=padded_next))
+
+# nsec3_length/ans1/ans.py:39-79 as of ab4341fde9
+class BrokenProofHandler(ResponseHandler):
+    ...
+
+    async def get_responses(
+        self, qctx: QueryContext
+    ) -> AsyncGenerator[DnsResponseSend, None]:
+        ...
+        nsec3_rrset = next(...)
+        ...
+        rrsig_rrset = qctx.response.get_rrset(...)
+        ...
+        broken_rdata = overrun_nsec3_next(cast(NSEC3, nsec3_rrset[0]))
+        nsec3_rrset.clear()
+        nsec3_rrset.add(broken_rdata)
+        rrsig_rrset.clear()
+        rrsig_rrset.update(qctx.sign(nsec3_rrset))
+
+        yield DnsResponseSend(qctx.response)
+```
+
 ### DNSSEC comes from the framework, not from the server
 
 A signed zone in `zones/` with its keys in `keys/`, both put there by
