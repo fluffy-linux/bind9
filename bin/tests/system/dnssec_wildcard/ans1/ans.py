@@ -36,8 +36,8 @@ def append_forged_a_rrset_to_additional(qctx: QueryContext, owner_name: str) -> 
 
     # Get the RRSIG for the wildcard record from the zone that matched the
     # query.
-    wildcard_rrsig = qctx.zone.get_rrset(
-        wildcard_name, dns.rdatatype.RRSIG, covers=dns.rdatatype.A
+    wildcard_rrsig = qctx.get_rrsig(
+        wildcard_a_rrset, node=qctx.zone.get_node(wildcard_name)
     )
     assert wildcard_rrsig
 
