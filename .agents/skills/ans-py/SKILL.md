@@ -3099,16 +3099,6 @@ has an `__init__()` only for what a class attribute cannot hold:
 
 #### Examples
 
-Handlers that differ in a few fixed values, a subclass each,
-`srtt/ans3/ans.py` at d6d8e53629:
-
-```python
-# srtt/ans3/ans.py:20-22 at d6d8e53629
-class Delay30msHandler(DelayedQnameRangeHandler):
-    max_qname = 199
-    delay = 0.03
-```
-
 The two zone cuts of `qmin/ans2`, 816d21d664:
 
 ```python
@@ -3121,21 +3111,6 @@ class ABStaleDelegationHandler(StaleDelegationHandler):
 class BStaleDelegationHandler(StaleDelegationHandler):
     matcher = Domain("b.stale.")
     address = ANS4.ip
-```
-
-A shared handler that each server subclasses with its own data,
-9cfe470c07:
-
-```python
-# rpzrecurse/ans5/ans.py:20-27 at 9cfe470c07
-class FooChildDelegationHandler(DelayedNsHandler):
-    owner = "foo.child.example.tld."
-    nameserver = "ns5.foo."
-    delay = 3
-
-
-class Ns5FooAHandler(AHandler):
-    address = ANS5.ip
 ```
 
 Two RCODEs of one handler, ddc48a04e2:
