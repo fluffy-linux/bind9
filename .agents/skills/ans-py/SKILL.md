@@ -218,18 +218,15 @@ After, one copy holds the behavior and each server subclasses it
 with its own data:
 
 ```python
-# rpzrecurse/rpzrecurse_ans.py:52-62 at 9cfe470c07
-class DelayedNsHandler(ResponseHandler):
+# rpzrecurse/rpzrecurse_ans.py:53-60 as of ddc48a04e2
+class DelayedNsHandler(SingleResponseHandler):
     matcher = Qtype(dns.rdatatype.NS)
     owner: str
     nameserver: str
-    delay: float
 
-    async def get_responses(
-        self, qctx: QueryContext
-    ) -> AsyncGenerator[DnsResponseSend, None]:
-        qctx.response.answer.append(ns(self.owner, self.nameserver))
-        yield DnsResponseSend(qctx.response, delay=self.delay)
+    @property
+    def answer(self) -> Sequence[dns.rrset.RRset]:
+        return [ns(self.owner, self.nameserver)]
 
 # rpzrecurse/ans5/ans.py:20-35 at 9cfe470c07
 class FooChildDelegationHandler(DelayedNsHandler):
