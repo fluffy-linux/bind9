@@ -596,7 +596,7 @@ class IncrementARecordHandler(ResponseHandler):
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
         if qctx.qtype == dns.rdatatype.A:
-            a_rrset = rrset(qctx.qname, dns.rdatatype.A, str(self._ip_address), ttl=0)
+            a_rrset = ...
             qctx.response.answer.append(a_rrset)
             self._ip_address += 1
 
@@ -621,7 +621,7 @@ class IncrementARecordHandler(ResponseHandler):
     async def get_responses(
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
-        a_rrset = rrset(qctx.qname, dns.rdatatype.A, str(self._ip_address), ttl=0)
+        a_rrset = ...
         qctx.response.answer.append(a_rrset)
         self._ip_address += 1
         yield DnsResponseSend(qctx.response)
@@ -638,9 +638,7 @@ class CountAndResetHandler(ReclimitHandler):
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
         if f"{qctx.qname}" == "count.":
-            count_rrset = rrset(
-                "count.", dns.rdatatype.TXT, f"{self._state.count}", ttl=0
-            )
+            count_rrset = ...
             qctx.response.answer.append(count_rrset)
             yield DnsResponseSend(qctx.response, authoritative=True)
         elif f"{qctx.qname}" == "reset.":
@@ -658,7 +656,7 @@ class CountHandler(ReclimitHandler):
     async def _get_counted_responses(
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
-        count_rrset = rrset("count.", dns.rdatatype.TXT, f"{self._state.count}", ttl=0)
+        count_rrset = ...
         qctx.response.answer.append(count_rrset)
         yield DnsResponseSend(qctx.response, authoritative=True)
 
@@ -1057,7 +1055,7 @@ fails on the poisoned address this handler serves.
 # fwdfirst/ans3/ans.py:24-32 as of fbb2cf75de
 class PoisonedAHandler(SingleResponseHandler):
     matcher = Qname("victim.sibling.hack.") & Qtype(dns.rdatatype.A)
-    answer = [a(matcher.of(Qname).qname, POISON_ADDRESS)]
+    answer = [a(..., POISON_ADDRESS)]
 
 
 def main() -> None:
@@ -1158,7 +1156,7 @@ class ReclimitStateHandler(ResponseHandler):
     ) -> AsyncGenerator[DnsResponseSend, None]:
         if f"{qctx.qname}" == "count.":
             self.count += 1
-            count_rrset = rrset("count.", dns.rdatatype.TXT, f"{self.count}", ttl=0)
+            count_rrset = rrset(..., f"{self.count}", ...)
             qctx.response.answer.append(count_rrset)
             yield DnsResponseSend(qctx.response, authoritative=True)
         elif f"{qctx.qname}" == "reset.":
@@ -1842,10 +1840,10 @@ class ExtraAnswersHandler(ResponseHandler):
     async def get_responses(
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
-        parent = self.matcher.of(Domain).domain.parent()
-        ns_rrset = rrset(parent, dns.rdatatype.NS, f"local.{parent}")
+        ...
+        ns_rrset = ...
         qctx.response.answer.append(ns_rrset)
-        a_rrset = rrset(f"local.{parent}", dns.rdatatype.A, ANS11.ip)
+        a_rrset = ...
         qctx.response.additional.append(a_rrset)
         yield DnsResponseSend(qctx.response)
 ```
@@ -1877,8 +1875,7 @@ class SigAxfrHandler(AxfrHandler):
     matcher = Qname(ZONE) & Qtype(dns.rdatatype.AXFR)
     initial_soa = soa()
     zone_contents = [
-        rrset(ZONE, dns.rdatatype.NS, NS_NAME),
-        rrset(NS_NAME, dns.rdatatype.A, ANS11.ip),
+        ...,
         sig(),
     ]
     final_soa = soa()
@@ -2264,7 +2261,7 @@ class AncestorAdditionalHandler(ResponseHandler):
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
         # Append a forged record from the child zone to the response.
-        forged_a_rrset = rrset("svc.child.f044.test.", dns.rdatatype.A, "6.6.6.6")
+        forged_a_rrset = ...
         qctx.response.additional.append(forged_a_rrset)
 
         # Sign the forged child zone record using the parent zone's key.
@@ -3072,7 +3069,7 @@ class CountHandler(ReclimitHandler):
     async def _get_counted_responses(
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
-        count_rrset = rrset("count.", dns.rdatatype.TXT, f"{self._state.count}", ttl=0)
+        count_rrset = rrset("count.", ...)
 ```
 
 After:
@@ -3087,9 +3084,7 @@ class CountHandler(ReclimitHandler):
     ) -> AsyncGenerator[DnsResponseSend, None]:
         count_rrset = rrset(
             self.matcher.of(Qname).qname,
-            dns.rdatatype.TXT,
-            f"{self._state.count}",
-            ttl=0,
+            ...
         )
 ```
 
@@ -3504,6 +3499,13 @@ literal.  Before:
         a("ns.bar.test.", "10.53.0.3"),
         a("ns.test2.", "10.10.10.10"),
     ]
+
+# nsupdate/ans11/ans.py:74-78 before de201c80d8
+    zone_contents = [
+        ...,
+        rrset(NS_NAME, dns.rdatatype.A, "10.53.0.11"),
+        ...,
+    ]
 ```
 
 After:
@@ -3522,8 +3524,8 @@ After:
 
 # nsupdate/ans11/ans.py:75-79 at de201c80d8
     zone_contents = [
-        rrset(ZONE, dns.rdatatype.NS, NS_NAME),
+        ...,
         rrset(NS_NAME, dns.rdatatype.A, ANS11.ip),
-        sig(),
+        ...,
     ]
 ```
