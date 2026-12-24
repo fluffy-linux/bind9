@@ -2919,33 +2919,37 @@ def ns(owner: str | dns.name.Name, target: str) -> dns.rrset.RRset:
 
 A generic call stays where one record of a type is built, same
 commit; it is assigned to a variable named after the record before
-the append:
+the append.  Before:
 
 ```python
-# zero/ans5/ans.py:33-43 before 98b812beaf
+# dnssec/ans10/ans.py:39-50 before 98b812beaf
+class AddNsecToTxtHandler(ResponseHandler):
+    matcher = Qtype(dns.rdatatype.TXT)
+
     async def get_responses(
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
-        if qctx.qtype == dns.rdatatype.A:
-            rrset = dns.rrset.from_text(
-                qctx.qname, 0, qctx.qclass, dns.rdatatype.A, str(self._ip_address)
-            )
-            qctx.response.answer.append(rrset)
-            self._ip_address += 1
-
+        nsec = f"{qctx.qname.to_text()} A NS SOA RRSIG NSEC"
+        nsec_rrset = dns.rrset.from_text(
+            qctx.qname, 1, qctx.qclass, dns.rdatatype.NSEC, nsec
+        )
+        qctx.response.authority.append(nsec_rrset)
         yield DnsResponseSend(qctx.response)
 ```
 
+After:
+
 ```python
-# zero/ans5/ans.py:44-52 at 98b812beaf
+# dnssec/ans10/ans.py:48-57 at 98b812beaf
+class AddNsecToTxtHandler(ResponseHandler):
+    matcher = Qtype(dns.rdatatype.TXT)
+
     async def get_responses(
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
-        if qctx.qtype == dns.rdatatype.A:
-            a_rrset = rrset(qctx.qname, dns.rdatatype.A, str(self._ip_address), ttl=0)
-            qctx.response.answer.append(a_rrset)
-            self._ip_address += 1
-
+        nsec = f"{qctx.qname.to_text()} A NS SOA RRSIG NSEC"
+        nsec_rrset = rrset(qctx.qname, dns.rdatatype.NSEC, nsec, ttl=1)
+        qctx.response.authority.append(nsec_rrset)
         yield DnsResponseSend(qctx.response)
 ```
 
