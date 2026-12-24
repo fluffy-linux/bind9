@@ -426,8 +426,7 @@ class AxfrHandler(ResponseHandler, abc.ABC):
         yield DnsResponseSend(qctx.response)
 
         qctx.prepare_new_response(with_zone_data=False)
-        for rrset_ in self.zone_contents:
-            qctx.response.answer.append(rrset_)
+        qctx.response.answer.extend(self.zone_contents)
         yield DnsResponseSend(qctx.response)
 
         qctx.prepare_new_response(with_zone_data=False)

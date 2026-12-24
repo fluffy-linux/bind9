@@ -422,12 +422,9 @@ class ChainResponseHandler(ResponseHandler):
         else:
             answer_rrsets = self._non_chain_answer(qctx)
 
-        for rrset in answer_rrsets:
-            qctx.response.answer.append(rrset)
-        for rrset in self._authority_rrsets:
-            qctx.response.authority.append(rrset)
-        for rrset in self._additional_rrsets:
-            qctx.response.additional.append(rrset)
+        qctx.response.answer.extend(answer_rrsets)
+        qctx.response.authority.extend(self._authority_rrsets)
+        qctx.response.additional.extend(self._additional_rrsets)
 
         yield DnsResponseSend(qctx.response)
 

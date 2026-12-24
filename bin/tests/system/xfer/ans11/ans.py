@@ -185,8 +185,7 @@ class RaceIxfrHandler(ResponseHandler):
     async def get_responses(
         self, qctx: QueryContext
     ) -> AsyncGenerator[DnsResponseSend, None]:
-        for rrset_ in ixfr_diffs():
-            qctx.response.answer.append(rrset_)
+        qctx.response.answer.extend(ixfr_diffs())
         yield DnsResponseSend(qctx.response)
 
         qctx.prepare_new_response(with_zone_data=False)
