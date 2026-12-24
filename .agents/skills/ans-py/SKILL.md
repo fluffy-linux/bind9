@@ -2533,7 +2533,8 @@ only what makes it differ.
 
 #### Examples
 
-An AA bit set where the server already has it so, 2b97cc9397.  Before:
+An AA bit set where the server already has it so, and one set by the
+base handler of a server, 2b97cc9397.  Before:
 
 ```python
 # fwdfirst/ans2/ans.py:22-27 before 2b97cc9397
@@ -2542,10 +2543,20 @@ class PoisonReferralForwarder(SingleResponseHandler):
     rcode = dns.rcode.NOERROR
     authoritative = False
 
-# statistics/ans4/ans.py:45-48 before 2b97cc9397
+# nsec_synthesis/nsec_synthesis_ans.py:34-62 before 2b97cc9397
+class AttackNsecHandler(ResponseHandler):
+    ...
+
+    async def get_responses(
+        self, qctx: QueryContext
+    ) -> AsyncGenerator[DnsResponseSend, None]:
+        ...
+        yield DnsResponseSend(qctx.response, authoritative=True)
+
+# nsec_synthesis/ans4/ans.py:32-35 before 2b97cc9397
 def main() -> None:
-    server = AsyncDnsServer(default_rcode=dns.rcode.NOERROR, default_aa=False)
-    server.install_response_handlers(FooInfoHandler(), FallbackHandler())
+    server = AsyncDnsServer(default_rcode=dns.rcode.NOERROR)
+    server.install_response_handlers(AttackChildNsecHandler())
     server.run()
 ```
 
@@ -2557,10 +2568,20 @@ class PoisonReferralForwarder(SingleResponseHandler):
     ...
     rcode = dns.rcode.NOERROR
 
-# statistics/ans4/ans.py:45-48 at 2b97cc9397
+# nsec_synthesis/nsec_synthesis_ans.py:34-62 at 2b97cc9397
+class AttackNsecHandler(ResponseHandler):
+    ...
+
+    async def get_responses(
+        self, qctx: QueryContext
+    ) -> AsyncGenerator[DnsResponseSend, None]:
+        ...
+        yield DnsResponseSend(qctx.response)
+
+# nsec_synthesis/ans4/ans.py:32-35 at 2b97cc9397
 def main() -> None:
-    server = AsyncDnsServer(default_rcode=dns.rcode.NOERROR)
-    server.install_response_handlers(FooInfoHandler(), FallbackHandler())
+    server = AsyncDnsServer(default_rcode=dns.rcode.NOERROR, default_aa=True)
+    server.install_response_handlers(AttackChildNsecHandler())
     server.run()
 ```
 
