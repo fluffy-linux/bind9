@@ -397,10 +397,10 @@ status=$((status + ret))
 n=$((n + 1))
 echo_i "check the added record was properly signed ($n)"
 ret=0
-$DIG $DIGOPTS @10.53.0.3 e.primary A >dig.out.ns6.test$n || ret=1
-grep "10.0.0.5" dig.out.ns6.test$n >/dev/null || ans=1
-grep "ANSWER: 2," dig.out.ns6.test$n >/dev/null || ans=1
-grep "flags:.* ad[ ;]" dig.out.ns6.test$n >/dev/null || ans=1
+$DIG $DIGOPTS @10.53.0.6 e.primary A >dig.out.ns6.test$n || ret=1
+grep "10.0.0.5" dig.out.ns6.test$n >/dev/null || ret=1
+grep "ANSWER: 2," dig.out.ns6.test$n >/dev/null || ret=1
+grep "flags:.* ad[ ;]" dig.out.ns6.test$n >/dev/null || ret=1
 if [ $ret != 0 ]; then echo_i "failed"; fi
 status=$((status + ret))
 
