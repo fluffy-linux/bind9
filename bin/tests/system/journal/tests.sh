@@ -178,7 +178,7 @@ ret=0
 journal=ns1/d2121.jnl.saved
 seriallist=$($JOURNALPRINT -x $journal | awk '$1 == "Transaction:" { print $11 }')
 for serial in $seriallist; do
-  cp ns1/d1212.jnl.saved tmp.jnl
+  cp $journal tmp.jnl
   $JOURNALPRINT -c $serial tmp.jnl || ret=1
 done
 [ $ret -eq 0 ] || echo_i "failed"
