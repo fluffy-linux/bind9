@@ -308,7 +308,7 @@ retry_quiet 5 wait_for_serial 10.53.0.5 test. 4 dig.out.test$n || tret=1
 if [ $tret -eq 1 ]; then
   # re-noitfy after 5 seconds, then wait another 10
   $RNDCCMD 10.53.0.3 notify test | sed 's/^/ns3 /' | cat_i
-  retry_quiet 10 wait_for_serial 10.53.0.5 test. 3 dig.out.test$n || ret=1
+  retry_quiet 10 wait_for_serial 10.53.0.5 test. 4 dig.out.test$n || ret=1
 fi
 
 n=$((n + 1))
