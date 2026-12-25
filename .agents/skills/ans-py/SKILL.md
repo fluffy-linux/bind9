@@ -1505,6 +1505,37 @@ appended:
         qctx.response.authority.append(forged_nsec3_covering_rrsig)
 ```
 
+The RRsets of a ready list appended one by one, 01410e137c.  Before:
+
+```python
+# xfer/ans11/ans.py:172-190 before 01410e137c
+class RaceIxfrHandler(ResponseHandler):
+    ...
+
+    async def get_responses(
+        self, qctx: QueryContext
+    ) -> AsyncGenerator[DnsResponseSend, None]:
+        for rrset_ in ixfr_diffs():
+            qctx.response.answer.append(rrset_)
+        yield DnsResponseSend(qctx.response)
+        ...
+```
+
+After:
+
+```python
+# xfer/ans11/ans.py:172-189 at 01410e137c
+class RaceIxfrHandler(ResponseHandler):
+    ...
+
+    async def get_responses(
+        self, qctx: QueryContext
+    ) -> AsyncGenerator[DnsResponseSend, None]:
+        qctx.response.answer.extend(ixfr_diffs())
+        yield DnsResponseSend(qctx.response)
+        ...
+```
+
 With both sections empty, `dnssec_py/ans5` appends the answer RRsets
 one at a time and extends the authority section with the list returned
 by `proof()`, as of 610831d591:
