@@ -68,7 +68,7 @@ if $CHECKZONE . nxdomain.db >nxdomain.out; then
   echo_i "failed (status)"
   status=$((status + 1))
 else
-  if grep "has no address records" noaddress.out >/dev/null; then
+  if grep "has no address records" nxdomain.out >/dev/null; then
     :
   else
     echo_i "failed (message)"
