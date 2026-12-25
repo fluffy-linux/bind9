@@ -58,10 +58,10 @@ if [ $ret != 0 ]; then echo_i "failed"; fi
 status=$((status + ret))
 
 n=$((n + 1))
-echo_i "checking that a forward only zone no forwarders fails ($n)"
+echo_i "checking that a forward only zone no forwarders recurses ($n)"
 ret=0
-dig_with_opts +noadd +noauth txt.example2. txt @$root >dig.out.$n.root || ret=1
-dig_with_opts +noadd +noauth txt.example2. txt @$f1 >dig.out.$n.f1 || ret=1
+dig_with_opts +noadd +noauth txt.example3. txt @$root >dig.out.$n.root || ret=1
+dig_with_opts +noadd +noauth txt.example3. txt @$f1 >dig.out.$n.f1 || ret=1
 digcomp dig.out.$n.root dig.out.$n.f1 || ret=1
 if [ $ret != 0 ]; then echo_i "failed"; fi
 status=$((status + ret))
