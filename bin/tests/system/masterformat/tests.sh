@@ -372,19 +372,23 @@ echo_i "reconfigure ns4"
 stop_server ns4
 cp ns4/named2.conf ns4/named.conf
 # Recompile zone
-$CHECKZONE -D -F raw -o ns4/kasp.db.raw kasp-max-types-per-name ns4/template.db >/dev/null 2>&1
+rm -f ns4/kasp-max-types-per-name.db.raw.jnl
+$CHECKZONE -D -F raw -o ns4/kasp-max-types-per-name.db.raw kasp-max-types-per-name ns4/template.db >/dev/null 2>&1
 start_server --noclean --restart --port "${PORT}" ns4
 
-echo_i "checking that kasp-max-types-per-name rdatasets not loaded ($n)"
-for _attempt in 0 1 2 3 4 5 6 7 8 9; do
-  ret=0
-  for rrtype in soa dnskey ns; do
-    $DIG +tcp +dnssec $rrtype "kasp-max-types-per-name" @10.53.0.4 -p "${PORT}" >"dig.out.ns4.$rrtype.test$n"
-    grep "status: SERVFAIL" "dig.out.ns4.$rrtype.test$n" >/dev/null || ret=1
-  done
-  [ $ret -eq 0 ] && break
-  sleep 1
-done
+echo_i "checking that kasp-max-types-per-name signing fails ($n)"
+ret=0
+wait_for_log 10 "zone_sign:dns__zone_updatesigs -> too many records" ns4/named.run || ret=1
+n=$((n + 1))
+[ $ret -eq 0 ] || echo_i "failed"
+status=$((status + ret))
+
+echo_i "checking that the failed signing does not leak memory ($n)"
+ret=0
+pid=$(cat ns4/named.pid)
+stop_server ns4 || ret=1
+retry_quiet 10 eval '! kill -0 "$pid" 2>/dev/null' || ret=1
+grep "outstanding memory" ns4/named.run >/dev/null && ret=1
 n=$((n + 1))
 [ $ret -eq 0 ] || echo_i "failed"
 status=$((status + ret))
