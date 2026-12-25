@@ -36,14 +36,18 @@ echo_i "signing zones"
 $SIGNER -Sg -o $czone $cfile >/dev/null
 $SIGNER -Sg -o $pzone $pfile >/dev/null
 
-awk '$2 ~ /RRSIG/ {
+signing_keys() {
+  awk '$2 ~ /RRSIG/ {
         type = $3;
         getline;
 	id = $3;
 	if ($4 ~ /'${czone}'/) {
 		print type, id
 	}
-}' <${cfile}.signed >sigs
+}' <"$1"
+}
+
+signing_keys ${cfile}.signed >sigs
 
 awk '$2 ~ /DNSKEY/ {
 	flags = $3;
@@ -122,7 +126,8 @@ $SIGNER -Sg -o $czone -f ${cfile}.new ${cfile}.signed >/dev/null
 
 echo_i "checking that standby KSK is now active ($n)"
 ret=0
-grep "DNSKEY $rolling"'$' sigs >/dev/null && ret=1
+signing_keys ${cfile}.new >sigs
+grep "DNSKEY $rolling"'$' sigs >/dev/null || ret=1
 n=$((n + 1))
 if [ $ret != 0 ]; then echo_i "failed"; fi
 status=$((status + ret))
