@@ -468,9 +468,9 @@ key2=$($KEYGEN -K signer -q -f KSK -a $DEFAULT_ALGORITHM $zone)
 			printf (" %s", $0);
 		}
 		printf("\n");
-	}' example.db | sed 's/[ 	][ 	]*/ /g' >nsec3param.out
+	}' example3.db | sed 's/[ 	][ 	]*/ /g' >nsec3param.out
 
-  grep "IQF9LQTLKKNFK0KVIFELRAK4IC4QLTMG.example. 0 IN NSEC3 1 0 10 - ( IQF9LQTLKKNFK0KVIFELRAK4IC4QLTMG A NS SOA RRSIG DNSKEY NSEC3PARAM )" nsec3param.out >/dev/null
+  grep "IQF9LQTLKKNFK0KVIFELRAK4IC4QLTMG.example. 0 IN NSEC3 1 1 10 - ( IQF9LQTLKKNFK0KVIFELRAK4IC4QLTMG A NS SOA RRSIG DNSKEY NSEC3PARAM )" nsec3param.out >/dev/null
 ) || ret=1
 n=$((n + 1))
 test "$ret" -eq 0 || echo_i "failed"
