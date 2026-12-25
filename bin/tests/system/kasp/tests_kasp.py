@@ -1215,7 +1215,7 @@ def test_kasp_dynamic(ns3):
     isctest.kasp.check_keys(zone, keys, expected)
     check_all(ns3, zone, policy, keys, [])
     # Ensure no zone_resigninc for the unsigned version of the zone is triggered.
-    assert f"zone_resigninc: zone {zone}/IN (unsigned): enter" not in "ns3/named.run"
+    assert f"zone_resigninc: zone {zone}/IN (unsigned): enter" not in ns3.log
 
 
 def test_kasp_cds_cdnskey(ns3, default_algorithm):
