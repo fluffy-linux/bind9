@@ -93,6 +93,7 @@ def test_child_nsec3_does_not_answer_ds_query(ns2, ans4):
     isctest.check.servfail(response)
 
 
+@isctest.mark.with_ecdsa_deterministic
 def test_child_nsec3_does_not_make_removed_delegation_insecure(ns2, ans4):
     """
     Variant of the reproducer for #6613: once the delegation is removed
