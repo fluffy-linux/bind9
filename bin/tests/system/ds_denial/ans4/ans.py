@@ -13,7 +13,6 @@ from collections.abc import AsyncGenerator
 
 import dns.name
 import dns.rcode
-import dns.rdataclass
 import dns.rdatatype
 import dns.rrset
 
@@ -29,11 +28,9 @@ from isctest.asyncserver.dnssec import NonExistenceProver
 from isctest.asyncserver.handlers import ResponseHandlerWrapper, SingleResponseHandler
 from isctest.asyncserver.matchers import Qname, Qtype
 
+from ..ds_denial_ans import a
+
 VICTIM = "victim.tld.test."
-
-
-def a(owner: str | dns.name.Name, address: str, ttl: int = 300) -> dns.rrset.RRset:
-    return dns.rrset.from_text(owner, ttl, dns.rdataclass.IN, dns.rdatatype.A, address)
 
 
 class ZeroTtlDsHandler(ResponseHandler):

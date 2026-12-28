@@ -30,25 +30,25 @@ pytestmark = pytest.mark.extra_artifacts(
 
 
 def bootstrap():
-    zone = isctest.zone.Zone(VICTIM, isctest.template.ANS1, signed=True)
+    zone = isctest.zone.Zone(VICTIM, isctest.template.ANS4, signed=True)
     zone.configure(csk=True, sign_params=f"-3 - -H too-many -H {ITERATIONS}")
 
-    parent = isctest.zone.Zone(PARENT, isctest.template.ANS1, signed=True)
+    parent = isctest.zone.Zone(PARENT, isctest.template.ANS4, signed=True)
     parent.delegations = [zone]
     parent.configure(csk=True)
 
     return {"trust_anchors": parent.trust_anchors()}
 
 
-def switch_handlers(ans1, handlers):
+def switch_handlers(ans4, handlers):
     query = isctest.query.create(f"{handlers}.switch._control.", "TXT")
-    isctest.check.noerror(isctest.query.tcp(query, ans1.ip))
+    isctest.check.noerror(isctest.query.tcp(query, ans4.ip))
 
 
 @pytest.fixture(autouse=True)
-def reset_resolver_and_server(ns2, ans1):
+def reset_resolver_and_server(ns2, ans4):
     ns2.rndc("flush")
-    switch_handlers(ans1, "genuine")
+    switch_handlers(ans4, "genuine")
 
 
 def cache_dnskey_without_ds(ns2):
@@ -61,7 +61,7 @@ def cache_dnskey_without_ds(ns2):
     time.sleep(2)
 
 
-def test_child_nsec3_does_not_deny_ds(ns2, ans1):
+def test_child_nsec3_does_not_deny_ds(ns2, ans4):
     """
     Reproducer for #6613: Validator accepts a zone's own NSEC3 as proof
     that its DS does not exist when the NSEC3 iteration limit is exceeded.
@@ -73,27 +73,27 @@ def test_child_nsec3_does_not_deny_ds(ns2, ans1):
     accepts.
     """
     cache_dnskey_without_ds(ns2)
-    switch_handlers(ans1, "attack")
+    switch_handlers(ans4, "attack")
 
     # An unsigned answer from that zone must result in bogus.
     response = isctest.query.tcp(isctest.query.create(VICTIM, "A"), ns2.ip)
     isctest.check.servfail(response)
 
 
-def test_child_nsec3_does_not_answer_ds_query(ns2, ans1):
+def test_child_nsec3_does_not_answer_ds_query(ns2, ans4):
     """
     Variant of the reproducer for #6613: a client queries the DS itself,
     and the zone's own NSEC3 must not be accepted as proof that the DS does
     not exist.
     """
     cache_dnskey_without_ds(ns2)
-    switch_handlers(ans1, "attack")
+    switch_handlers(ans4, "attack")
 
     response = isctest.query.tcp(isctest.query.create(VICTIM, "DS"), ns2.ip)
     isctest.check.servfail(response)
 
 
-def test_child_nsec3_does_not_make_removed_delegation_insecure(ns2, ans1):
+def test_child_nsec3_does_not_make_removed_delegation_insecure(ns2, ans4):
     """
     Variant of the reproducer for #6613: once the delegation is removed
     from the parent zone, the parent zone itself proves that the name has
@@ -102,7 +102,7 @@ def test_child_nsec3_does_not_make_removed_delegation_insecure(ns2, ans1):
     treat the name as an insecure delegation.
     """
     cache_dnskey_without_ds(ns2)
-    switch_handlers(ans1, "attack-after-removal")
+    switch_handlers(ans4, "attack-after-removal")
 
     # The name belongs to the signed parent zone now.
     response = isctest.query.tcp(isctest.query.create(VICTIM, "A"), ns2.ip)

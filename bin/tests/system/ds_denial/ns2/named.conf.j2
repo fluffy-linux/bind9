@@ -2,6 +2,7 @@
 
 {% set ans1 = Nameserver("ans1") %}
 {% set ans3 = Nameserver("ans3") %}
+{% set ans4 = Nameserver("ans4") %}
 
 options {
 	{% include_indented "_common/options.conf.j2" %}
@@ -30,6 +31,11 @@ zone "p031.test" {
 zone "sibling-nsec3.test" {
 	type static-stub;
 	server-addresses { @ans3.ip@; };
+};
+
+zone "tld.test" {
+	type static-stub;
+	server-addresses { @ans4.ip@; };
 };
 
 {% include "_common/trusted.conf.j2" %}
