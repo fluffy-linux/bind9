@@ -2058,6 +2058,32 @@ publish-private:
   rules:
     - *rule_tag_security_or_subscription
 
+# Job pushing the release tag to the public repository with the SSH key of the
+# person confirming the job
+
+push-tag:
+  <<: *signer_ssh_job
+  variables:
+    SSH_SCRIPT_CLIENT: |-
+      REPO_DIR="$$(mktemp -d)"
+      trap 'rm -rf "$${REPO_DIR}"' EXIT
+      git init --quiet --bare "$${REPO_DIR}"
+      cd "$${REPO_DIR}"
+      git fetch --no-tags "https://${CI_SERVER_HOST}/isc-projects/bind9.git" "+refs/heads/*:refs/heads/*"
+      git fetch --no-tags "git@${CI_SERVER_HOST}:${CI_PROJECT_PATH}.git" "+refs/tags/${CI_COMMIT_TAG}:refs/tags/${CI_COMMIT_TAG}"
+      test "$$(git rev-parse "${CI_COMMIT_TAG}^{commit}")" = "${CI_COMMIT_SHA}"
+      git push "git@${CI_SERVER_HOST}:isc-projects/bind9.git" "refs/tags/${CI_COMMIT_TAG}"
+    SSH_COMMAND_HINT: "ssh-agent ssh bind9-confirm-${CI_JOB_NAME}"
+  artifacts:
+    paths:
+      - push-tag-${CI_COMMIT_TAG}.log
+    expire_in: "1 month"
+  needs:
+    - job: publish
+      artifacts: false
+  rules:
+    - *rule_tag_open_source
+
 # Job copying a staged release to a well-known location
 
 publish:
@@ -2481,7 +2507,8 @@ merge-tag:
   variables:
     GIT_DEPTH: 100
   needs:
-    # TODO: if necessary, update job name after pushing tags from within CI is implemented
+    - job: push-tag
+      artifacts: false
     - job: publish
       artifacts: false
   script:
@@ -2516,7 +2543,8 @@ update-stable-tag:
     name: write
     action: access
   needs:
-    # TODO: if necessary, update job name after pushing tags from within CI is implemented
+    - job: push-tag
+      artifacts: false
     - job: publish
       artifacts: false
   script:
