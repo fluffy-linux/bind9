@@ -302,6 +302,8 @@ for commit in danger.git.commits:
 # * The Backport MR doesn't link to the original MR is its description.
 #
 # * The original MR linked to from Backport MR hasn't been merged.
+#
+# * The Backport MR doesn't reference any of the commits of the original MR.
 
 BACKPORT_OF_RE = re.compile(
     r"Backport\s+of.*(merge_requests/|!)([0-9]+)", flags=re.IGNORECASE
@@ -352,23 +354,34 @@ if is_backport:
                 if not any(b for b in backport_mr_commits if orig_id in b.message):
                     missing_commits.append(orig_id)
             if missing_commits:
-                msg = (
-                    f"The following commits from original MR !{original_mr_id} "
-                    "are not referenced in any of the backport commits:"
+                hint = (
+                    "Please use `-x` when cherry-picking to include "
+                    "the full original commit ID. Alternatively, use the "
+                    "`Backport::Partial` label if not all original "
+                    "commits are meant to be backported."
                 )
-                msg += "<ul>"
-                msg += "".join(f"<li>{orig_id}</li>" for orig_id in missing_commits)
-                msg += "</ul>"
-                if not is_full_backport:
-                    message(msg)
-                else:
-                    msg += (
-                        "Please use `-x` when cherry-picking to include "
-                        "the full original commit ID. Alternatively, use the "
-                        "`Backport::Partial` label if not all original "
-                        "commits are meant to be backported."
+                if len(missing_commits) == len(original_mr_commits):
+                    msg = (
+                        "None of the commits from original MR "
+                        f"!{original_mr_id} are referenced in "
+                        "the backport commits.\n"
                     )
+                    msg += hint
                     fail(msg)
+                else:
+                    msg = (
+                        "The following commits from original MR "
+                        f"!{original_mr_id} are not referenced "
+                        "in any of the backport commits:"
+                    )
+                    msg += "<ul>"
+                    msg += "".join(f"<li>{orig_id}</li>" for orig_id in missing_commits)
+                    msg += "</ul>"
+                    if not is_full_backport:
+                        message(msg)
+                    else:
+                        msg += hint
+                        fail(msg)
 else:
     if not version_labels:
         fail(
