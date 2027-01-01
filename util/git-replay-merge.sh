@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/sw/bash/bin/bash
 
 # Copyright (C) Internet Systems Consortium, Inc. ("ISC")
 #

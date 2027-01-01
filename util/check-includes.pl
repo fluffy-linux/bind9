@@ -1,4 +1,4 @@
-#! /usr/bin/perl -ws
+#!/sw/perl/bin/perl -ws
 
 # Copyright (C) Internet Systems Consortium, Inc. ("ISC")
 #
