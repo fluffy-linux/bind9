@@ -1049,6 +1049,10 @@ AS_CASE([$with_readline],
 			   [AC_DEFINE([HAVE_READLINE_READLINE], [1], [Build with readline support])])],
 	[AC_MSG_ERROR([Unknown readline '$with_readline' library requested.])])
 AM_CONDITIONAL([HAVE_READLINE], [test -n "$READLINE_LIBS"])
+# bin/dig/readline.h opens GNU Readline: nothing links it
+case $READLINE_LIBS in
+*-lreadline*) READLINE_LIBS= ;;
+esac
 AC_SUBST([READLINE_CFLAGS])
 AC_SUBST([READLINE_LIBS])
 
