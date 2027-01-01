@@ -675,6 +675,13 @@ isc_nm_tlsconnect(isc_nm_t *mgr, isc_sockaddr_t *local, isc_sockaddr_t *peer,
 
 #if HAVE_LIBNGHTTP2
 
+const char *
+isc_nm_http_error(void);
+/*%<
+ * Why there can be no DNS over HTTPS: its library, which this opens, isn't
+ * there.  Or NULL.  To be asked before any other function for it.
+ */
+
 #define ISC_NM_HTTP_DEFAULT_PATH "/dns-query"
 
 void

@@ -17,7 +17,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #if HAVE_LIBNGHTTP2
-#include <nghttp2/nghttp2.h>
+#include "nghttp2_p.h"
 #endif /* HAVE_LIBNGHTTP2 */
 #include <arpa/inet.h>
 

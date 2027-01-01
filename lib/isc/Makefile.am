@@ -239,13 +239,11 @@ endif HAVE_JSON_C
 
 if HAVE_LIBNGHTTP2
 libisc_la_SOURCES +=		\
-	netmgr/http.c
+	netmgr/http.c		\
+	nghttp2_p.h
 
 libisc_la_CPPFLAGS +=		\
 	$(LIBNGHTTP2_CFLAGS)
-
-libisc_la_LIBADD +=		\
-	$(LIBNGHTTP2_LIBS)
 endif
 
 if HAVE_LIBXML2

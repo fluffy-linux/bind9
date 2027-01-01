@@ -117,18 +117,16 @@ target_triplet = @target@
 @HAVE_JSON_C_TRUE@	$(JSON_C_LIBS)
 
 @HAVE_LIBNGHTTP2_TRUE@am__append_7 = \
-@HAVE_LIBNGHTTP2_TRUE@	netmgr/http.c
+@HAVE_LIBNGHTTP2_TRUE@	netmgr/http.c		\
+@HAVE_LIBNGHTTP2_TRUE@	nghttp2_p.h
 
 @HAVE_LIBNGHTTP2_TRUE@am__append_8 = \
 @HAVE_LIBNGHTTP2_TRUE@	$(LIBNGHTTP2_CFLAGS)
 
-@HAVE_LIBNGHTTP2_TRUE@am__append_9 = \
-@HAVE_LIBNGHTTP2_TRUE@	$(LIBNGHTTP2_LIBS)
-
-@HAVE_LIBXML2_TRUE@am__append_10 = \
+@HAVE_LIBXML2_TRUE@am__append_9 = \
 @HAVE_LIBXML2_TRUE@	$(LIBXML2_CFLAGS)
 
-@HAVE_LIBXML2_TRUE@am__append_11 = \
+@HAVE_LIBXML2_TRUE@am__append_10 = \
 @HAVE_LIBXML2_TRUE@	$(LIBXML2_LIBS)
 
 subdir = lib/isc
@@ -186,12 +184,10 @@ LTLIBRARIES = $(lib_LTLIBRARIES)
 am__DEPENDENCIES_1 =
 @HAVE_JEMALLOC_TRUE@am__DEPENDENCIES_2 = $(am__DEPENDENCIES_1)
 @HAVE_JSON_C_TRUE@am__DEPENDENCIES_3 = $(am__DEPENDENCIES_1)
-@HAVE_LIBNGHTTP2_TRUE@am__DEPENDENCIES_4 = $(am__DEPENDENCIES_1)
-@HAVE_LIBXML2_TRUE@am__DEPENDENCIES_5 = $(am__DEPENDENCIES_1)
+@HAVE_LIBXML2_TRUE@am__DEPENDENCIES_4 = $(am__DEPENDENCIES_1)
 libisc_la_DEPENDENCIES = $(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_2) \
-	$(am__DEPENDENCIES_3) $(am__DEPENDENCIES_4) \
-	$(am__DEPENDENCIES_5) $(DTRACE_LIBADD)
+	$(am__DEPENDENCIES_3) $(am__DEPENDENCIES_4) $(DTRACE_LIBADD)
 am__libisc_la_SOURCES_DIST = include/isc/ascii.h \
 	include/isc/assertions.h include/isc/async.h \
 	include/isc/atomic.h include/isc/attributes.h \
@@ -246,7 +242,7 @@ am__libisc_la_SOURCES_DIST = include/isc/ascii.h \
 	regex.c region.c result.c safe.c serial.c signal.c sockaddr.c \
 	stats.c stdio.c stdtime.c string.c symtab.c syslog.c thread.c \
 	tid.c time.c timer.c tls.c tm.c url.c utf8.c uv.c xml.c work.c \
-	rwlock.c netmgr/http.c
+	rwlock.c netmgr/http.c nghttp2_p.h
 am__objects_1 =
 am__dirstamp = $(am__leading_dot)dirstamp
 @USE_ISC_RWLOCK_TRUE@am__objects_2 = libisc_la-rwlock.lo
@@ -816,14 +812,14 @@ libisc_la_SOURCES = $(libisc_la_HEADERS) netmgr/netmgr-int.h \
 	$(am__append_2) $(am__append_7)
 libisc_la_CPPFLAGS = $(AM_CPPFLAGS) $(LIBISC_CFLAGS) $(LIBUV_CFLAGS) \
 	$(OPENSSL_CFLAGS) $(ZLIB_CFLAGS) $(am__append_3) \
-	$(am__append_5) $(am__append_8) $(am__append_10)
+	$(am__append_5) $(am__append_8) $(am__append_9)
 libisc_la_LDFLAGS = \
 	$(AM_LDFLAGS)		\
 	-release "$(PACKAGE_VERSION)"
 
 libisc_la_LIBADD = $(LIBUV_LIBS) $(OPENSSL_LIBS) $(ZLIB_LIBS) \
-	$(am__append_4) $(am__append_6) $(am__append_9) \
-	$(am__append_11) $(DTRACE_LIBADD)
+	$(am__append_4) $(am__append_6) $(am__append_10) \
+	$(DTRACE_LIBADD)
 @HAVE_SYSTEMTAP_FALSE@DTRACE_DEPS = libisc_la-rwlock.lo libisc_la-job.lo
 @HAVE_SYSTEMTAP_FALSE@DTRACE_OBJS = .libs/libisc_la-rwlock.$(OBJEXT) .libs/libisc_la-job.$(OBJEXT)
 AM_V_DTRACE = $(AM_V_DTRACE_@AM_V@)

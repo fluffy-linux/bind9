@@ -2963,6 +2963,12 @@ start_tcp(dig_query_t *query) {
 
 	debug("start_tcp(%p)", query);
 
+#if HAVE_LIBNGHTTP2
+	if (query->lookup->https_mode && isc_nm_http_error() != NULL) {
+		fatal("no DNS over HTTPS: %s", isc_nm_http_error());
+	}
+#endif /* HAVE_LIBNGHTTP2 */
+
 	query_attach(query, &query->lookup->current_query);
 
 	tls_mode = dig_lookup_is_tls(query->lookup);

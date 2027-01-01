@@ -13,8 +13,8 @@
 
 #include <ctype.h>
 #include <inttypes.h>
+#include <dlfcn.h>
 #include <limits.h>
-#include <nghttp2/nghttp2.h>
 #include <signal.h>
 #include <string.h>
 
@@ -27,7 +27,47 @@
 #include <isc/url.h>
 #include <isc/util.h>
 
+#include "../nghttp2_p.h"
 #include "netmgr-int.h"
+
+/* https://uapi-group.org/specifications/specs/elf_dlopen_metadata/ */
+#define NGHTTP2_SONAME "libnghttp2.so.14"
+#define NGHTTP2_NOTE                                             \
+	"[{\"feature\":\"doh\","                                 \
+	"\"description\":\"DNS over HTTPS\","                    \
+	"\"priority\":\"recommended\",\"soname\":[\"" NGHTTP2_SONAME \
+	"\"]}]"
+static const struct {
+	uint32_t namesz, descsz, type;
+	char vendor[4];
+	char json[sizeof(NGHTTP2_NOTE)];
+} nghttp2_note __attribute__((used, aligned(4), section(".note.dlopen"))) = {
+	4, sizeof(NGHTTP2_NOTE), 0x407c0c0a, "FDO", NGHTTP2_NOTE
+};
+
+#define NGHTTP2_DEFINE(symbol) __typeof__(symbol) *isc__##symbol;
+#define NGHTTP2_LOAD(symbol) \
+	|| (*(void **)&isc__##symbol = dlsym(lib, #symbol)) == NULL
+ISC__NGHTTP2_SYMBOLS(NGHTTP2_DEFINE)
+
+static char nghttp2_missing[256];
+
+static void
+nghttp2_open(void) {
+	void *lib = dlopen(NGHTTP2_SONAME, RTLD_NOW);
+
+	if (lib == NULL ISC__NGHTTP2_SYMBOLS(NGHTTP2_LOAD)) {
+		strlcpy(nghttp2_missing, dlerror(), sizeof(nghttp2_missing));
+	}
+}
+
+const char *
+isc_nm_http_error(void) {
+	static pthread_once_t once = PTHREAD_ONCE_INIT;
+
+	pthread_once(&once, nghttp2_open);
+	return nghttp2_missing[0] != '\0' ? nghttp2_missing : NULL;
+}
 
 #define AUTHEXTRA 7
 
@@ -1910,6 +1950,7 @@ isc_nm_httpconnect(isc_nm_t *mgr, isc_sockaddr_t *local, isc_sockaddr_t *peer,
 	REQUIRE(peer != NULL);
 	REQUIRE(uri != NULL);
 	REQUIRE(*uri != '\0');
+	REQUIRE(isc_nm_http_error() == NULL);
 
 	worker = &mgr->workers[isc_tid()];
 
@@ -2966,6 +3007,7 @@ isc_nm_listenhttp(isc_nm_t *mgr, uint32_t workers, isc_sockaddr_t *iface,
 	isc_result_t result = ISC_R_FAILURE;
 	isc__networker_t *worker = NULL;
 
+	REQUIRE(isc_nm_http_error() == NULL);
 	REQUIRE(VALID_NM(mgr));
 	REQUIRE(!ISC_LIST_EMPTY(eps->handlers));
 	REQUIRE(atomic_load(&eps->in_use) == false);
